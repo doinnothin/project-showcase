@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>孙宇轩 · 嵌入式项目实机演示</title>
+  <meta name="description" content="孙宇轩的嵌入式项目实机录像：FreeRTOS 多任务环境感知终端（STM32F407 + ESP32-C3 + OneNET MQTT）与 2026 电赛 H 题车载平衡滚球运动控制系统（TI MSPM0G3507）。">
+  <meta property="og:title" content="孙宇轩 · 嵌入式项目实机演示">
+  <meta property="og:description" content="FreeRTOS 环境感知终端 + 2026 电赛 H 题车载平衡滚球：两套跑在真实硬件上的嵌入式项目。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/video/p1-weather-clock.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='14' y='14' width='36' height='36' rx='6' fill='%230c1a2c' stroke='%234fd6c8' stroke-width='4'/%3E%3Crect x='25' y='25' width='14' height='14' rx='2' fill='%234fd6c8'/%3E%3Cpath d='M22 8v6M32 8v6M42 8v6M22 50v6M32 50v6M42 50v6M8 22h6M8 32h6M8 42h6M50 22h6M50 32h6M50 42h6' stroke='%234fd6c8' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">孙宇轩</span>
+      <span class="brand-sub">EMBEDDED · DEMOS</span>
+    </a>
+    <nav aria-label="页面导航">
+      <a href="#p1">01 环境感知终端</a>
+      <a href="#p2">02 电赛 H 题</a>
+      <a class="nav-ext" href="https://github.com/doinnothin" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>EMBEDDED SYSTEMS · HARDWARE DEMOS · 2026</p>
+      <h1>把代码，跑在<br><span class="grad">真实的硬件</span>上。</h1>
+      <p class="lead">两台设备的实机录像：一台联网上云的 FreeRTOS 环境感知终端，和一套让钢球在行驶的小车上稳住所定位置的电赛控制固件。</p>
+      <div class="hero-tags" aria-label="技术关键词">
+        <span>STM32F407</span>
+        <span>ESP32-C3 / ESP-AT</span>
+        <span>FreeRTOS</span>
+        <span>OneNET MQTT</span>
+        <span>TI MSPM0G3507</span>
+        <span>2026 电赛 H 题</span>
+      </div>
+      <a class="scroll-hint" href="#p1">向下看实机 <span aria-hidden="true">↓</span></a>
+    </section>
+
+    <!-- ===================== PROJECT 1 ===================== -->
+    <section class="project reveal" id="p1">
+      <header class="project-head">
+        <div>
+          <p class="kicker">PROJECT 01 · 2026.10 – 2026.12 · 独立完成</p>
+          <h2>FreeRTOS 多任务环境感知终端</h2>
+          <p class="project-sub">STM32F407 + ESP32-C3（ESP-AT）· AHT20 · ST7789 240×320 · OneNET MQTT</p>
+        </div>
+        <span class="badge">实机录像 · 12 s</span>
+      </header>
+
+      <div class="p1-layout">
+        <figure class="video-col">
+          <div class="video-shell portrait">
+            <video id="p1-video" controls playsinline preload="metadata"
+                   poster="assets/video/p1-weather-clock.jpg">
+              <source src="assets/video/p1-weather-clock.mp4" type="video/mp4">
+              你的浏览器不支持 HTML5 视频，请直接打开 assets/video/p1-weather-clock.mp4。
+            </video>
+          </div>
+          <figcaption>
+            <strong>实机流程</strong>：开机欢迎页 → Wi-Fi 连接页 → 主界面（时间 / 室内温湿度 / 广州天气）
+          </figcaption>
+        </figure>
+
+        <div class="p1-info">
+          <p class="desc">面向远程环境监测的桌面终端：AHT20 采集室内温湿度，ESP32-C3 通过 ESP-AT 完成 Wi-Fi、SNTP 校时、心知天气 HTTPS 获取与 OneNET MQTT 上云；240×320 ST7789 彩屏分区显示时间、日期、室内外天气与联网状态，并支持云平台远程查看实时数据。</p>
+
+          <ul class="bullets">
+            <li><strong>多任务与解耦</strong>：FreeRTOS 软件定时器触发周期任务，工作队列串行执行采集/联网；UI 任务独占 ST7789，经消息队列统一处理填色、文本与图片刷新。</li>
+            <li><strong>云平台远程监控</strong>：MQTT 接入 OneNET 物模型，周期上报温湿度 JSON，解析云端下发命令并回执，断线自动重连。</li>
+            <li><strong>显示链路</strong>：SPI2 + DMA 分块刷屏，1 bpp 点阵字库展开为 RGB565，数据变化时才局部重绘。</li>
+            <li><strong>板级适配</strong>：板卡无 32.768 kHz LSE，改用 LSI 作为 RTC 时钟源并重配分频；ESP-AT 上电轮询、功率与超时调优。</li>
+          </ul>
+
+          <div class="chips" aria-label="技术栈">
+            <span>FreeRTOS</span><span>ESP-AT</span><span>UART + DMA</span><span>SPI2 + DMA</span><span>I2C</span><span>OneNET MQTT</span><span>JSON</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PROJECT 2 ===================== -->
+    <section class="project reveal" id="p2">
+      <header class="project-head">
+        <div>
+          <p class="kicker">PROJECT 02 · 2026.07 – 2026.09 · 负责 MCU 侧</p>
+          <h2>车载平衡滚球运动控制系统 <span class="h2-note">（2026 电赛 H 题）</span></h2>
+          <p class="project-sub">TI MSPM0G3507 · TIMG6 10 ms 时基 · X42S 步进摆杆 · 外部视觉串口输入</p>
+        </div>
+        <span class="badge">Q3 – Q6 实机录像</span>
+      </header>
+
+      <p class="desc">面向行驶小车上钢球的定点控制：外部视觉模块提供球位置，MCU 侧完成视觉帧解析与 α-β 状态估计、摆杆角域位置 PD、预测停车距离制动与 X42S 步进摆杆执行，覆盖 Q2–Q6。</p>
+
+      <div class="q-grid">
+        <article class="q-card">
+          <div class="video-shell landscape">
+            <video controls playsinline preload="metadata"
+                   poster="assets/video/p2-q3.jpg"
+                   src="assets/video/p2-q3.mp4">
+              你的浏览器不支持 HTML5 视频，请直接打开 assets/video/p2-q3.mp4。
+            </video>
+          </div>
+          <div class="q-meta">
+            <h3>第 3 问 · 定点往返</h3>
+            <p>静止底盘：滚球从中心 → +5 cm → −5 cm 定点往返并保持稳定；α-β 估计速度做阻尼，预测停车距离提前制动。</p>
+          </div>
+        </article>
+
+        <article class="q-card">
+          <div class="video-shell landscape">
+            <video controls playsinline preload="metadata"
+                   poster="assets/video/p2-q4.jpg"
+                   src="assets/video/p2-q4.mp4">
+              你的浏览器不支持 HTML5 视频，请直接打开 assets/video/p2-q4.mp4。
+            </video>
+          </div>
+          <div class="q-meta">
+            <h3>第 4 问 · 静态恢复</h3>
+            <p>静态底盘沿路线行驶，滚球受扰动后恢复到中心并保持：位置 PD + 预测制动 + 静摩擦脱困脉冲。</p>
+          </div>
+        </article>
+
+        <article class="q-card">
+          <div class="video-shell landscape">
+            <video controls playsinline preload="metadata"
+                   poster="assets/video/p2-q5.jpg"
+                   src="assets/video/p2-q5.mp4">
+              你的浏览器不支持 HTML5 视频，请直接打开 assets/video/p2-q5.mp4。
+            </video>
+          </div>
+          <div class="q-meta">
+            <h3>第 5 问 · 动态控制</h3>
+            <p>行驶与转弯过程中保持滚球位置：编码器轮速估计加速度，按里程做双弯异号 v²/R 前馈并折算为摆杆角。</p>
+          </div>
+        </article>
+
+        <article class="q-card">
+          <div class="video-shell landscape">
+            <video controls playsinline preload="metadata"
+                   poster="assets/video/p2-q6.jpg"
+                   src="assets/video/p2-q6.mp4">
+              你的浏览器不支持 HTML5 视频，请直接打开 assets/video/p2-q6.mp4。
+            </video>
+          </div>
+          <div class="q-meta">
+            <h3>第 6 问 · 目标捕获</h3>
+            <p>稳定后以 32 帧窗中位数锁定当前球位，切换为相对目标的闭环保持。</p>
+          </div>
+        </article>
+      </div>
+
+      <p class="more">
+        <a href="https://github.com/doinnothin/TI-Cup-2026-H-MSPM0" target="_blank" rel="noopener">查看源码与文档 ↗</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 孙宇轩 · 嵌入式软件方向</p>
+    <p class="foot-links">
+      <a href="https://github.com/doinnothin" target="_blank" rel="noopener">GitHub</a>
+      <span class="sep">·</span>
+      <a href="mailto:sy_xu4n@outlook.com">sy_xu4n@outlook.com</a>
+    </p>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
